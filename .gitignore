@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# macOS
+.DS_Store
+
+# Recréés par entraineur.py
+cache/
+artefacts/
+
+# Données : téléchargées par le code, sauf la grille OLL (fichier annuel chargé à la main)
+data/*
+!data/loyers/
+data/loyers/*
+!data/loyers/oll_2024.csv
+
+# Images locales, non publiées
+plateforme/static_overrides/img/

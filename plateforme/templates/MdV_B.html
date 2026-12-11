@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% load format_fr static %}
+{% block titre %}{{ outil.nom }}{% endblock %}
+{% block contenu %}
+<div class="titre-outil">
+  <h1>{{ outil.nom }} · {{ outil.titre }}</h1>
+</div>
+
+<div class="grille">
+  <aside>{% include "_formulaire.html" %}</aside>
+  <div class="resultats">
+  {% if resultat %}
+    {% with B=resultat.B bien=resultat.bien st=resultat.modules.stress_test_dpe %}
+    <p class="adresse">{{ bien.localisation.label|default:"Bien saisi" }} · {{ bien.surface|nombre }} m² · {{ bien.pieces|nombre }} pièce{{ bien.pieces|pluralize }}{% if bien.section %} · section {{ bien.section }}{% endif %}</p>
+    {% if resultat.vente %}{% include "_vente.html" with modele="B" %}{% endif %}
+    <div class="chiffre-cle">
+      <span class="etiquette">Valeur par le revenu</span>
+      <span class="valeur">{{ B.valeur|euros }}</span>
+      <span class="sous">loyer brut {{ B.loyer_an|euros }} par an ÷ taux {{ B.taux|pct:2 }}{% if B.cout_dpe > 0 %} − coût DPE attendu {{ B.cout_dpe|euros }}{% endif %}</span>
+    </div>
+
+    <h3>Le calcul</h3>
+    <table class="tableau calcul">
+      <thead><tr><th>Étape</th><th>Calcul</th><th>Résultat</th></tr></thead>
+      <tbody>
+        <tr><td class="g">Loyer annuel</td><td>{{ B.loyer_m2|nombre:1 }} €/m² × {{ bien.surface|nombre }} m² × 12 · grille OLL, {{ B.epoque|epoque }}</td><td>{{ B.loyer_an|euros }}</td></tr>
+        <tr><td class="g">Taux du quartier</td><td>{% if B.source_taux == "quartier" %}section {{ B.section }}, {{ B.n_ventes_section }} ventes{% else %}taux de la ville (moins de 15 ventes dans la section){% endif %}</td><td>{{ B.taux_base|pct:2 }}</td></tr>
+        <tr><td class="g">Ajustement aux pièces</td><td>{{ B.taux_base|pct:2 }} × {{ B.coef_pieces|nombre:3 }}</td><td>{{ B.taux_brut|pct:2 }}</td></tr>
+        <tr><td class="g">Correction du biais</td><td>{{ B.taux_brut|pct:2 }} × {{ B.coef_biais|nombre:4 }}</td><td>{{ B.taux|pct:2 }}</td></tr>
+        <tr><td class="g">Valeur du bien aux normes</td><td>{{ B.loyer_an|euros }} ÷ {{ B.taux|pct:2 }}</td><td>{{ B.valeur_renove|euros }}</td></tr>
+        <tr><td class="g">Coût DPE attendu</td><td>{% if B.source_dpe == "logement" %}{% if B.proba_passoire %}logement classé {{ bien.classe_dpe }} : mise aux normes à prévoir, 400 €/m² × {{ bien.surface|nombre }} m² + 3 mois de loyer{% else %}logement classé {{ bien.classe_dpe }} : pas de mise aux normes à prévoir{% endif %}{% else %}classe du logement inconnue : {{ B.proba_passoire|pct:0 }} de passoires dans l'immeuble × (400 €/m² × {{ bien.surface|nombre }} m² + 3 mois de loyer){% endif %}</td><td>− {{ B.cout_dpe|euros }}</td></tr>
+        <tr class="total"><td class="g">Valeur B</td><td></td><td>{{ B.valeur|euros }}</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Si le taux change</h3>
+    <div id="graph-sensibilite" class="graphique"></div>
+
+    <h3>Stress test DPE</h3>
+    <table class="tableau">
+      <tbody>
+        <tr><td class="g">Situation du logement</td><td>{{ st.statut }}</td></tr>
+        <tr><td class="g">Valeur du bien aux normes</td><td>{{ B.valeur_renove|euros }}</td></tr>
+        <tr><td class="g">Travaux</td><td>− {{ st.travaux|euros }} (400 €/m² × {{ bien.surface|nombre }} m²)</td></tr>
+        <tr><td class="g">Loyers perdus</td><td>− {{ st.loyers_perdus|euros }} (3 mois)</td></tr>
+        <tr class="total"><td class="g">Valeur après mise aux normes</td><td>{{ st.valeur_apres_normes|euros }} ({{ st.decote|signe_pct }})</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Valeur de réalisation</h3>
+    <div class="realisation" id="realisation" data-valeur="{{ B.valeur }}">
+      <label>Délai de vente : <output id="delai-sortie">12</output> mois
+        <input type="range" id="delai" min="1" max="24" value="12">
+      </label>
+      <p>Décote = (2,5 % + 1,5 % de charges) × délai + 3 % de négociation = <strong id="decote">7,0 %</strong>
+        → le client toucherait <strong id="valeur-realisation">—</strong>. Pour le conseil, pas pour l'IFI.</p>
+    </div>
+
+    {% include "_comparaison.html" %}
+    {% endwith %}
+  {% else %}
+    <div class="vide">
+      <p>Saisir un bien pour obtenir sa valeur par le revenu, le détail du calcul et le stress test DPE.</p>
+      <p><a href="?hasard=1">Ou tirer au hasard une vente réelle de 2025</a> pour comparer l'estimation à son prix.</p>
+    </div>
+  {% endif %}
+  </div>
+</div>
+{{ resultat|json_script:"donnees-resultat" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'data/MdV_B.js' %}"></script>{% endblock %}

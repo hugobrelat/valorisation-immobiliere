@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="titre-outil">
+  <h1>Valorisation d'un appartement</h1>
+  <p class="chapo">Clermont-Ferrand · adresse, surface et pièces suffisent, le reste vient des bases publiques.</p>
+</div>
+
+<div class="cartes">
+  {% for code, o in outils.items %}
+  <div class="carte">
+    <h2><a href="{% url 'outil' code %}">{{ o.nom }} · {{ o.titre }}</a></h2>
+    <p>{{ o.accroche }}</p>
+    <a class="lien" href="{% url 'outil' code %}">Estimer un bien →</a>
+    <a class="lien second" href="{% url 'outil' code %}?hasard=1">Une vente réelle au hasard →</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% load format_fr static %}
+{% block titre %}{{ outil.nom }}{% endblock %}
+{% block contenu %}
+<div class="titre-outil">
+  <h1>{{ outil.nom }} · {{ outil.titre }}</h1>
+</div>
+
+<div class="grille">
+  <aside>{% include "_formulaire.html" %}</aside>
+  <div class="resultats">
+  {% if resultat %}
+    {% with A=resultat.A bien=resultat.bien %}
+    <p class="adresse">{{ bien.localisation.label|default:"Bien saisi" }} · {{ bien.surface|nombre }} m² · {{ bien.pieces|nombre }} pièce{{ bien.pieces|pluralize }}{% if bien.section %} · section {{ bien.section }}{% endif %}</p>
+    {% if resultat.vente %}{% include "_vente.html" with modele="A" %}{% endif %}
+    <div class="chiffre-cle">
+      <span class="etiquette">Valeur estimée</span>
+      <span class="valeur">{{ A.valeur|euros }}</span>
+      <span class="sous">{{ A.pm2|euros }} / m² · fourchette à 80 % : {{ A.p10|euros }} – {{ A.p90|euros }}</span>
+    </div>
+    <p class="fiabilite fiab-{{ A.fiabilite|slugify }}">Fiabilité {{ A.fiabilite|lower }} <span>fourchette de {{ A.largeur|pct:0 }} de la valeur</span></p>
+
+    {% if A.vers_A_bis %}
+    <div class="avis">
+      <strong>À revoir par le gestionnaire (modèle A bis).</strong> Motif : {{ A.motif_A_bis }}{% if "large" in A.motif_A_bis %} (plus de {{ A.alpha|pct:0 }} de la valeur){% endif %}.
+      En attendant, le bilan patrimonial retient la valeur prudente : <strong>{{ A.q25|euros }}</strong>.
+    </div>
+    {% endif %}
+
+    <h3>La fourchette</h3>
+    <div id="graph-fourchette" class="graphique"></div>
+
+    <h3>Pourquoi ce prix ?</h3>
+    <p class="note">Le point de départ, puis ce que chaque caractéristique du bien ajoute ou retire.</p>
+    <div id="graph-shap" class="graphique"></div>
+
+    {% include "_comparaison.html" %}
+
+    <h3>Les données du bien</h3>
+    <table class="tableau">
+      <tbody>
+        <tr><td class="g">Position et parcelle</td><td>{{ bien.localisation.label|default:"—" }} · parcelle {{ bien.parcelle|default:"non trouvée" }} ({{ bien.localisation.source_parcelle|default:"—" }})</td></tr>
+        <tr><td class="g">DPE de l'immeuble</td><td>{% if bien.donnees.dpe_immeuble %}{{ bien.donnees.dpe_immeuble }} DPE à moins de 25 m · {{ bien.donnees.passoires_immeuble|pct:0 }} de passoires · immeuble de {{ bien.donnees.annee_immeuble|annee }} environ{% else %}aucun DPE à moins de 25 m{% endif %}</td></tr>
+        <tr><td class="g">Bâtiment</td><td>{% if bien.donnees.batiment_trouve %}{{ bien.donnees.etages|nombre }} niveaux · {{ bien.donnees.logements_batiment|nombre }} logements · {% if bien.donnees.annee_bdnb %}construit en {{ bien.donnees.annee_bdnb|annee }}{% else %}année de construction inconnue{% endif %} · {{ bien.donnees.lots_copro|nombre }} lots en copropriété{% else %}non trouvé{% endif %}</td></tr>
+        <tr><td class="g">Revenu du quartier</td><td>{{ bien.donnees.revenu_carreau|euros }} par habitant et par an (carreau de 200 m)</td></tr>
+        <tr><td class="g">Classe DPE du logement</td><td>{{ bien.classe_dpe|default:"inconnue" }}</td></tr>
+      </tbody>
+    </table>
+    {% endwith %}
+  {% else %}
+    <div class="vide">
+      <p>Saisir un bien pour obtenir sa valeur, sa fourchette et ce qui fait son prix.</p>
+      <p><a href="?hasard=1">Ou tirer au hasard une vente réelle de 2025</a> pour comparer l'estimation à son prix.</p>
+    </div>
+  {% endif %}
+  </div>
+</div>
+{{ resultat|json_script:"donnees-resultat" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'data/MdV_A.js' %}"></script>{% endblock %}

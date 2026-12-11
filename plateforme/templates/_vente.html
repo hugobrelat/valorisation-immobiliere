@@ -1,0 +1,9 @@
+{% load format_fr %}{% with v=resultat.vente %}
+<div class="vente">
+  <p class="etiquette">Vente réelle tirée au hasard</p>
+  <p>Vendue <strong>{{ v.prix|euros }}</strong> le {{ v.date|date_fr }}.
+  {% if modele == "A" %}Modèle A : {{ resultat.A.valeur|euros }}, soit <strong>{{ v.ecart_A|signe_pct }}</strong> ; prix réel {% if v.dans_fourchette %}dans{% else %}hors de{% endif %} la fourchette.
+  {% else %}Modèle B : {{ resultat.B.valeur|euros }}, soit <strong>{{ v.ecart_B|signe_pct }}</strong> ; le prix réel correspond à un taux de {{ v.taux_implicite|pct:2 }}.{% endif %}</p>
+  <p class="note">Estimée à la date de la vente, par les modèles appris sur 2021-2024, qui ne l'ont jamais vue. <a href="?hasard=1">Tirer une autre vente</a></p>
+</div>
+{% endwith %}

@@ -1,0 +1,13 @@
+{% load format_fr %}
+<h3>A et B côte à côte</h3>
+<table class="tableau">
+  <thead><tr><th></th><th>Valeur</th><th>Au m²</th><th>Écart</th></tr></thead>
+  <tbody>
+    <tr><td class="g">Modèle A (caractéristiques)</td><td>{{ resultat.A.valeur|euros }}</td><td>{{ resultat.A.pm2|euros }}</td><td>{% if resultat.vente %}{{ resultat.vente.ecart_A|signe_pct }} au prix réel{% else %}—{% endif %}</td></tr>
+    <tr><td class="g">Modèle B (revenu)</td><td>{{ resultat.B.valeur|euros }}</td><td>{{ resultat.B.pm2|euros }}</td><td>{% if resultat.vente %}{{ resultat.vente.ecart_B|signe_pct }} au prix réel{% else %}{{ resultat.comparaison.ecart_A_B|signe_pct }} par rapport à A{% endif %}</td></tr>
+    {% if resultat.vente %}<tr class="total"><td class="g">Prix de vente réel</td><td>{{ resultat.vente.prix|euros }}</td><td></td><td></td></tr>{% endif %}
+  </tbody>
+</table>
+{% if resultat.comparaison.grand_ecart %}
+<p class="avis">A et B s'écartent de {{ resultat.comparaison.ecart_A_B|signe_pct }} : bien à examiner (bail en cours, état, situation particulière).</p>
+{% endif %}

@@ -1,0 +1,28 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Valorisation immobilière{% endblock %} · Clermont-Ferrand</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <header class="entete">
+    <a class="marque" href="{% url 'accueil' %}">Valorisation immobilière</a>
+    <nav class="menu">
+      <a href="{% url 'accueil' %}" class="{% if not code %}actif{% endif %}">Accueil</a>
+      <a href="{% url 'outil' 'MdV_A' %}" class="{% if code == 'MdV_A' %}actif{% endif %}">Modèle A · Caractéristiques</a>
+      <a href="{% url 'outil' 'MdV_B' %}" class="{% if code == 'MdV_B' %}actif{% endif %}">Modèle B · Revenu</a>
+    </nav>
+    <span class="pole">Clermont-Ferrand</span>
+  </header>
+  <main class="page">
+    {% block contenu %}{% endblock %}
+  </main>
+  <footer class="pied">
+    Maquette de l'étude de cas · Hugo Brelat · données publiques : DVF (DGFiP), DPE (ADEME), BDNB (CSTB), Filosofi (INSEE), OLL (ANIL), BAN, cadastre (IGN)
+  </footer>
+  <script src="{% static 'data/commun.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,30 @@
+<form method="post" class="formulaire" action="{% url 'outil' code %}">
+  {% csrf_token %}
+  <h2>Le bien</h2>
+  <label>Adresse
+    <input type="text" name="adresse" value="{{ saisie.adresse|default:'' }}" placeholder="12 rue Blatin, Clermont-Ferrand" required>
+  </label>
+  <div class="deux">
+    <label>Surface (m²)
+      <input type="number" name="surface" min="9" max="400" step="0.5" value="{{ saisie.surface|default:'' }}" required>
+    </label>
+    <label>Pièces
+      <input type="number" name="pieces" min="1" max="12" step="1" value="{{ saisie.pieces|default:'' }}" required>
+    </label>
+  </div>
+  <label>Classe DPE du logement
+    <select name="classe_dpe">
+      <option value="">Inconnue</option>
+      {% for c in classes %}<option value="{{ c }}" {% if saisie.classe_dpe == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="deux">
+    <label>Dépendances
+      <input type="number" name="n_dep" min="0" max="5" value="{{ saisie.n_dep|default:'0' }}">
+    </label>
+    <label class="case"><input type="checkbox" name="neuf" {% if saisie.neuf %}checked{% endif %}> Neuf (VEFA)</label>
+  </div>
+  {% if erreurs %}<ul class="erreurs">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <button type="submit">Estimer</button>
+  <a class="exemple" href="?hasard=1">Tirer une vente réelle au hasard</a>
+</form>
